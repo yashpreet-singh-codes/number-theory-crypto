@@ -39,10 +39,75 @@ def format_factors(factors):
     if not factors:
         return "None (number must be > 1)"
     return " × ".join(f"{p}^{exp}" if exp > 1 else f"{p}" for p, exp in factors.items())
+import math
+import time
+
+def is_prime(n):
+    if n <= 1:
+        return False
+    if n <= 3:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+    return True
+
+def prime_factorization(n):
+    if n <= 1:
+        return {}
+    factors = {}
+    while n % 2 == 0:
+        factors[2] = factors.get(2, 0) + 1
+        n //= 2
+    d = 3
+    while d * d <= n:
+        while n % d == 0:
+            factors[d] = factors.get(d, 0) + 1
+            n //= d
+        d += 2
+    if n > 1:
+        factors[n] = factors.get(n, 0) + 1
+    return factors
+
+def format_factors(factors):
+    if not factors:
+        return "None (number must be > 1)"
+    return " × ".join(f"{p}^{exp}" if exp > 1 else f"{p}" for p, exp in factors.items())
+
+def sieve_of_eratosthenes(limit):
+    if limit < 2:
+        return []
+    is_prime_arr = [True] * (limit + 1)
+    is_prime_arr[0] = is_prime_arr[1] = False
+
+    p = 2
+    while p * p <= limit:
+        if is_prime_arr[p]:
+            # Mark all multiples of p starting from p^2 as False
+            for multiple in range(p * p, limit + 1, p):
+                is_prime_arr[multiple] = False
+        p += 1
+
+    return [num for num, prime in enumerate(is_prime_arr) if prime]
 
 if __name__ == "__main__":
     print("--- Olympiad Number Theory & Crypto Toolkit ---")
-    num = int(input("Enter a positive integer to analyze: "))
-    print(f"Is {num} prime? -> {'Yes' if is_prime(num) else 'No'}")
-    factors = prime_factorization(num)
-    print(f"Prime Factorization -> {format_factors(factors)}")
+    choice = input("1. Prime Factorization & Check\n2. Sieve of Eratosthenes (Generate Primes)\nChoose 1 or 2: ").strip()
+
+    if choice == "1":
+        num = int(input("\nEnter a positive integer to analyze: "))
+        print(f"Is {num} prime? -> {'Yes' if is_prime(num) else 'No'}")
+        factors = prime_factorization(num)
+        print(f"Prime Factorization -> {format_factors(factors)}")
+    elif choice == "2":
+        limit = int(input("\nFind all primes up to (e.g., 100000): "))
+        start = time.time()
+        primes = sieve_of_eratosthenes(limit)
+        elapsed_ms = (time.time() - start) * 1000
+        print(f"Found {len(primes)} primes up to {limit} in {elapsed_ms:.2f} ms!")
+        print(f"First 10 primes: {primes[:10]}")
+        print(f"Largest prime <= {limit}: {primes[-1] if primes else 'None'}")
