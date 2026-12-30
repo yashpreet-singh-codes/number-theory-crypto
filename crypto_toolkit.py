@@ -93,16 +93,45 @@ def sieve_of_eratosthenes(limit):
         p += 1
 
     return [num for num, prime in enumerate(is_prime_arr) if prime]
+def gcd(a, b):
+    # Euclid's Algorithm: repeatedly replace (a, b) with (b, a % b)
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def lcm(a, b):
+    if a == 0 or b == 0:
+        return 0
+    return abs(a * b) // gcd(a, b)
+
+def mod_pow(base, exp, mod):
+    # Fast Binary Modular Exponentiation: computes (base^exp) % mod
+    if mod == 1:
+        return 0
+    result = 1
+    base = base % mod
+    while exp > 0:
+        if exp % 2 == 1:
+            result = (result * base) % mod
+        exp //= 2
+        base = (base * base) % mod
+    return result
 
 if __name__ == "__main__":
     print("--- Olympiad Number Theory & Crypto Toolkit ---")
-    choice = input("1. Prime Factorization & Check\n2. Sieve of Eratosthenes (Generate Primes)\nChoose 1 or 2: ").strip()
+    print("1. Prime Factorization & Check")
+    print("2. Sieve of Eratosthenes (Generate Primes)")
+    print("3. Euclid's GCD & LCM Calculator")
+    print("4. Modular Exponentiation (a^b mod m)")
+    choice = input("Choose an option (1-4): ").strip()
 
     if choice == "1":
         num = int(input("\nEnter a positive integer to analyze: "))
         print(f"Is {num} prime? -> {'Yes' if is_prime(num) else 'No'}")
         factors = prime_factorization(num)
         print(f"Prime Factorization -> {format_factors(factors)}")
+
     elif choice == "2":
         limit = int(input("\nFind all primes up to (e.g., 100000): "))
         start = time.time()
@@ -111,3 +140,16 @@ if __name__ == "__main__":
         print(f"Found {len(primes)} primes up to {limit} in {elapsed_ms:.2f} ms!")
         print(f"First 10 primes: {primes[:10]}")
         print(f"Largest prime <= {limit}: {primes[-1] if primes else 'None'}")
+
+    elif choice == "3":
+        x = int(input("\nEnter first integer: "))
+        y = int(input("Enter second integer: "))
+        print(f"GCD({x}, {y}) = {gcd(x, y)}")
+        print(f"LCM({x}, {y}) = {lcm(x, y)}")
+        print(f"Are they coprime? -> {'Yes' if gcd(x, y) == 1 else 'No'}")
+
+    elif choice == "4":
+        b = int(input("\nEnter base (a): "))
+        e = int(input("Enter exponent (b): "))
+        m = int(input("Enter modulus (m): "))
+        print(f"({b}^{e}) mod {m} = {mod_pow(b, e, m)}")
