@@ -117,6 +117,27 @@ def mod_pow(base, exp, mod):
         exp //= 2
         base = (base * base) % mod
     return result
+def prime_shift_cipher(text, secret_key, decrypt=False):
+    # Generate enough prime numbers to shift every character uniquely
+    primes = sieve_of_eratosthenes(max(100, len(text) * 15))
+    result = []
+    letter_index = 0
+
+    for char in text:
+        if char.isalpha():
+            base = ord('A') if char.isupper() else ord('a')
+            # Combine the prime at this position with the user's secret key
+            shift = (primes[letter_index % len(primes)] + secret_key) % 26
+            if decrypt:
+                shift = -shift
+            new_char = chr((ord(char) - base + shift) % 26 + base)
+            result.append(new_char)
+            letter_index += 1
+        else:
+            # Keep spaces, numbers, and punctuation unchanged
+            result.append(char)
+
+    return "".join(result)
 
 if __name__ == "__main__":
     print("--- Olympiad Number Theory & Crypto Toolkit ---")
@@ -124,7 +145,8 @@ if __name__ == "__main__":
     print("2. Sieve of Eratosthenes (Generate Primes)")
     print("3. Euclid's GCD & LCM Calculator")
     print("4. Modular Exponentiation (a^b mod m)")
-    choice = input("Choose an option (1-4): ").strip()
+    print("5. Prime-Shift Secret Message Cipher (Encrypt / Decrypt)")
+    choice = input("Choose an option (1-5): ").strip()
 
     if choice == "1":
         num = int(input("\nEnter a positive integer to analyze: "))
@@ -153,3 +175,14 @@ if __name__ == "__main__":
         e = int(input("Enter exponent (b): "))
         m = int(input("Enter modulus (m): "))
         print(f"({b}^{e}) mod {m} = {mod_pow(b, e, m)}")
+
+    elif choice == "5":
+        mode = input("\nType 'E' to Encrypt or 'D' to Decrypt: ").strip().upper()
+        message = input("Enter your message: ")
+        key = int(input("Enter a numeric secret key (e.g., 17): "))
+        if mode == "E":
+            print(f"Encrypted Message -> {prime_shift_cipher(message, key, decrypt=False)}")
+        elif mode == "D":
+            print(f"Decrypted Message -> {prime_shift_cipher(message, key, decrypt=True)}")
+        else:
+            print("Invalid mode. Choose E or D.")
